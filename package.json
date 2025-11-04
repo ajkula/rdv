@@ -1,0 +1,25 @@
+{
+  "name": "rdv-psychologue",
+  "version": "1.0.0",
+  "description": "Système de réservation pour consultations et co-développement",
+  "main": "index.js",
+  "scripts": {
+    "dev": "netlify dev",
+    "dev:clean": "cross-env NODE_NO_WARNINGS=1 netlify dev",
+    "build": "tsc",
+    "test": "echo \"No tests yet\" && exit 0"
+  },
+  "dependencies": {
+    "@azure/identity": "^4.0.0",
+    "@microsoft/microsoft-graph-client": "^3.0.7",
+    "@netlify/functions": "^2.4.0",
+    "date-fns": "^3.0.0",
+    "date-fns-tz": "^3.0.0",
+    "netlify-cli": "^17.0.0",
+    "cross-env": "^7.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.3"
+  }
+}

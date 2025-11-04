@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réservation - Sania Jeftic, Psychologue du Travail</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: slideIn 0.3s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        .step-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #999;
+            position: relative;
+        }
+
+        .step-dot.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .step-dot.completed {
+            background: #4caf50;
+            color: white;
+        }
+
+        .step-dot::after {
+            content: '';
+            position: absolute;
+            left: 100%;
+            width: 100px;
+            height: 2px;
+            background: #e0e0e0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .step-dot:last-child::after {
+            display: none;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px 5px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .card {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card.selected {
+            border-color: #667eea;
+            background: #f5f7ff;
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .slot-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .slot-btn:hover {
+            border-color: #667eea;
+            background: #f5f7ff;
+        }
+
+        .slot-btn.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .slot-time {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .slot-site {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .slot-btn.selected .slot-site {
+            color: white;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .confirmation-box {
+            background: #f5f7ff;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .confirmation-icon {
+            font-size: 60px;
+            color: #4caf50;
+            margin-bottom: 20px;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .step-indicator {
+                padding: 0;
+            }
+
+            .step-dot {
+                width: 30px;
+                height: 30px;
+                font-size: 12px;
+            }
+
+            .step-dot::after {
+                width: 50px;
+            }
+
+            .slots-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Réservation en ligne</h1>
+        <p class="subtitle">Sania Jeftic - Psychologue du Travail</p>
+
+        <div class="step-indicator">
+            <div class="step-dot active" data-step="1">1</div>
+            <div class="step-dot" data-step="2">2</div>
+            <div class="step-dot" data-step="3">3</div>
+            <div class="step-dot" data-step="4">4</div>
+            <div class="step-dot" data-step="5">5</div>
+        </div>
+
+        <div class="step active" id="step1">
+            <h2>Choisissez le type de rendez-vous</h2>
+            <div class="card" data-type="consultation">
+                <h3>Consultation Individuelle</h3>
+                <p>Entretien personnel adapté à vos besoins</p>
+                <p><strong>Durées disponibles :</strong> 30, 45 ou 60 minutes</p>
+            </div>
+            <div class="card" data-type="codev">
+                <h3>Séance de Co-développement</h3>
+                <p>Session collective d'échange entre pairs</p>
+                <p><strong>Durée :</strong> 2 heures (8 participants maximum)</p>
+            </div>
+        </div>
+
+        <div class="step" id="step2">
+            <h2>Sélectionnez la date et la durée</h2>
+            <div id="consultation-duration" style="display: none;">
+                <div class="form-group">
+                    <label for="duration">Durée de la consultation</label>
+                    <select id="duration">
+                        <option value="30">30 minutes</option>
+                        <option value="45">45 minutes</option>
+                        <option value="60" selected>60 minutes</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="date">Date souhaitée</label>
+                <input type="date" id="date">
+            </div>
+            <div id="slots-container"></div>
+            <div id="codev-sessions" style="display: none;"></div>
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="previousStep()">Retour</button>
+                <button class="btn btn-primary" id="nextStep2" onclick="nextStep()" disabled>Suivant</button>
+            </div>
+        </div>
+
+        <div class="step" id="step3">
+            <h2>Informations sur le lieu</h2>
+            <div id="site-info"></div>
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="previousStep()">Retour</button>
+                <button class="btn btn-primary" onclick="nextStep()">Suivant</button>
+            </div>
+        </div>
+
+        <div class="step" id="step4">
+            <h2>Vos informations</h2>
+            <div class="form-group">
+                <label for="name">Nom et Prénom *</label>
+                <input type="text" id="name" required>
+            </div>
+            <div class="form-group">
+                <label for="collectivite">Collectivité *</label>
+                <input type="text" id="collectivite" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" required>
+            </div>
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="wantsTeams">
+                    <label for="wantsTeams">Je souhaite un lien Microsoft Teams pour ce rendez-vous</label>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="previousStep()">Retour</button>
+                <button class="btn btn-primary" onclick="submitBooking()">Confirmer</button>
+            </div>
+        </div>
+
+        <div class="step" id="step5">
+            <div class="confirmation-box">
+                <div class="confirmation-icon">✓</div>
+                <h2>Réservation confirmée !</h2>
+                <div id="confirmation-details"></div>
+                <button class="btn btn-primary" onclick="location.reload()" style="margin-top: 30px;">
+                    Nouvelle réservation
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let bookingData = {
+            type: null,
+            sessionId: null,
+            date: null,
+            startTime: null,
+            endTime: null,
+            siteId: null,
+            siteName: null,
+            siteAddress: null,
+            duration: 60,
+            participantName: '',
+            participantEmail: '',
+            collectivite: '',
+            wantsTeams: false
+        };
+
+        document.querySelectorAll('#step1 .card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('#step1 .card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                bookingData.type = card.dataset.type;
+
+                setTimeout(() => {
+                    nextStep();
+                }, 300);
+            });
+        });
+
+        const dateInput = document.getElementById('date');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+        dateInput.value = today;
+
+        dateInput.addEventListener('change', () => {
+            bookingData.date = dateInput.value;
+            if (bookingData.type === 'consultation') {
+                loadAvailableSlots();
+            }
+        });
+
+        document.getElementById('duration').addEventListener('change', (e) => {
+            bookingData.duration = parseInt(e.target.value);
+            loadAvailableSlots();
+        });
+
+        async function loadAvailableSlots() {
+            const container = document.getElementById('slots-container');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div><p>Chargement des créneaux disponibles...</p></div>';
+
+            try {
+                const response = await fetch(`/api/get-availability?date=${bookingData.date}&duration=${bookingData.duration}`);
+                const data = await response.json();
+
+                if (data.slots.length === 0) {
+                    container.innerHTML = '<div class="alert alert-info">Aucun créneau disponible pour cette date. Veuillez choisir une autre date.</div>';
+                    return;
+                }
+
+                container.innerHTML = '<h3>Créneaux disponibles</h3><div class="slots-grid" id="slots-grid"></div>';
+                const grid = document.getElementById('slots-grid');
+
+                data.slots.forEach(slot => {
+                    const btn = document.createElement('button');
+                    btn.className = 'slot-btn';
+                    btn.innerHTML = `
+                        <div class="slot-time">${slot.start} - ${slot.end}</div>
+                        <div class="slot-site">${slot.siteName}</div>
+                    `;
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        bookingData.startTime = slot.start;
+                        bookingData.endTime = slot.end;
+                        bookingData.siteId = slot.siteId;
+                        bookingData.siteName = slot.siteName;
+                        document.getElementById('nextStep2').disabled = false;
+                    });
+                    grid.appendChild(btn);
+                });
+            } catch (error) {
+                container.innerHTML = '<div class="alert alert-error">Erreur lors du chargement des créneaux. Veuillez réessayer.</div>';
+                console.error(error);
+            }
+        }
+
+        async function loadCodevSessions() {
+            const container = document.getElementById('codev-sessions');
+            container.style.display = 'block';
+            container.innerHTML = '<div class="loading"><div class="spinner"></div><p>Chargement des sessions disponibles...</p></div>';
+
+            try {
+                const response = await fetch('/api/get-codev-sessions');
+                const data = await response.json();
+
+                if (data.sessions.length === 0) {
+                    container.innerHTML = '<div class="alert alert-info">Aucune session de co-développement disponible pour le moment.</div>';
+                    return;
+                }
+
+                container.innerHTML = '<h3>Sessions disponibles</h3>';
+
+                data.sessions.forEach(session => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    const date = new Date(session.start);
+                    const endDate = new Date(session.end);
+
+                    card.innerHTML = `
+                        <h3>${session.title}</h3>
+                        <p><strong>Date :</strong> ${date.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                        <p><strong>Horaire :</strong> ${date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} - ${endDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>
+                        <p><strong>Places restantes :</strong> ${session.availableSpots} / ${session.maxParticipants}</p>
+                        ${session.location ? `<p><strong>Lieu :</strong> ${session.location}</p>` : ''}
+                    `;
+
+                    card.addEventListener('click', () => {
+                        document.querySelectorAll('#codev-sessions .card').forEach(c => c.classList.remove('selected'));
+                        card.classList.add('selected');
+                        bookingData.sessionId = session.id;
+                        bookingData.date = session.start.split('T')[0];
+                        bookingData.startTime = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                        bookingData.endTime = endDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                        document.getElementById('nextStep2').disabled = false;
+                    });
+
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                container.innerHTML = '<div class="alert alert-error">Erreur lors du chargement des sessions. Veuillez réessayer.</div>';
+                console.error(error);
+            }
+        }
+
+        function nextStep() {
+            if (currentStep === 1) {
+                if (!bookingData.type) return;
+
+                if (bookingData.type === 'consultation') {
+                    document.getElementById('consultation-duration').style.display = 'block';
+                    document.getElementById('codev-sessions').style.display = 'none';
+                    bookingData.date = dateInput.value;
+                    loadAvailableSlots();
+                } else {
+                    document.getElementById('consultation-duration').style.display = 'none';
+                    document.getElementById('slots-container').innerHTML = '';
+                    loadCodevSessions();
+                }
+            } else if (currentStep === 2) {
+                showSiteInfo();
+            }
+
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.querySelectorAll('.step-dot')[currentStep - 1].classList.remove('active');
+            document.querySelectorAll('.step-dot')[currentStep - 1].classList.add('completed');
+
+            currentStep++;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            document.querySelectorAll('.step-dot')[currentStep - 1].classList.add('active');
+        }
+
+        function previousStep() {
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.querySelectorAll('.step-dot')[currentStep - 1].classList.remove('active');
+
+            currentStep--;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            document.querySelectorAll('.step-dot')[currentStep - 1].classList.add('active');
+            document.querySelectorAll('.step-dot')[currentStep - 1].classList.remove('completed');
+        }
+
+        function showSiteInfo() {
+            const container = document.getElementById('site-info');
+
+            if (bookingData.type === 'consultation') {
+                container.innerHTML = `
+                    <div class="alert alert-info">
+                        <h3>Lieu de rendez-vous</h3>
+                        <p><strong>${bookingData.siteName}</strong></p>
+                        <p>Date : ${new Date(bookingData.date).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                        <p>Horaire : ${bookingData.startTime} - ${bookingData.endTime}</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="alert alert-info">
+                        <h3>Session de Co-développement</h3>
+                        <p>Date : ${new Date(bookingData.date).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                        <p>Horaire : ${bookingData.startTime} - ${bookingData.endTime}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function submitBooking() {
+            bookingData.participantName = document.getElementById('name').value;
+            bookingData.participantEmail = document.getElementById('email').value;
+            bookingData.collectivite = document.getElementById('collectivite').value;
+            bookingData.wantsTeams = document.getElementById('wantsTeams').checked;
+
+            if (!bookingData.participantName || !bookingData.participantEmail || !bookingData.collectivite) {
+                alert('Veuillez remplir tous les champs obligatoires');
+                return;
+            }
+
+            const step4 = document.getElementById('step4');
+            step4.innerHTML = '<div class="loading"><div class="spinner"></div><p>Création de votre réservation...</p></div>';
+
+            try {
+                const response = await fetch('/api/create-booking', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(bookingData),
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showConfirmation(result);
+                    nextStep();
+                } else {
+                    throw new Error(result.message || 'Erreur lors de la création de la réservation');
+                }
+            } catch (error) {
+                step4.innerHTML = `
+                    <div class="alert alert-error">
+                        <h3>Erreur</h3>
+                        <p>${error.message}</p>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="location.reload()">Recommencer</button>
+                    </div>
+                `;
+                console.error(error);
+            }
+        }
+
+        function showConfirmation(result) {
+            const container = document.getElementById('confirmation-details');
+            const type = bookingData.type === 'consultation' ? 'consultation' : 'séance de co-développement';
+
+            let html = `
+                <p style="margin: 20px 0;">Votre ${type} a été réservée avec succès.</p>
+                <div class="alert alert-info" style="text-align: left;">
+                    <p><strong>Date :</strong> ${new Date(bookingData.date).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                    <p><strong>Horaire :</strong> ${bookingData.startTime} - ${bookingData.endTime}</p>
+            `;
+
+            if (bookingData.type === 'consultation') {
+                html += `<p><strong>Lieu :</strong> ${bookingData.siteName}</p>`;
+            }
+
+            if (result.teamsLink) {
+                html += `<p><strong>Lien Teams :</strong> <a href="${result.teamsLink}" target="_blank">Rejoindre la réunion</a></p>`;
+            }
+
+            html += `
+                    <p><strong>Email de confirmation :</strong> ${bookingData.participantEmail}</p>
+                </div>
+                <p style="margin-top: 20px;">Un email de confirmation vous a été envoyé et un événement a été ajouté à votre calendrier.</p>
+            `;
+
+            container.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
